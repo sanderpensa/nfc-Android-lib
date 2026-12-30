@@ -195,8 +195,8 @@ dependencies {
     implementation(files("libs/card-utils-lib-<version>-release.aar"))
 
     // Referenced by id-card-lib + smart-card-reader-lib
-    implementation("androidx.annotation:annotation:1.9.1")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.84")
+    implementation("androidx.annotation:annotation:1.11.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 
     // Required for id-card-lib's java.time.* usage when minSdk < 26
     // (see next section)
@@ -206,7 +206,12 @@ dependencies {
 
 #### Minimum SDK and Core Library Desugaring
 
-The libraries target **`minSdk = 24`** (Android 7.0).
+The libraries target **`minSdk = 24`** (Android 7.0). An app that uses them needs:
+
+* **`compileSdk` 36 or higher.** The Android Gradle plugin checks this and fails the
+  build of an app below it.
+* **Kotlin 2.2 or newer**, if the app has Kotlin code. `card-utils-lib` is compiled as
+  Kotlin 2.3, and a Kotlin compiler reads classes at most one version ahead of its own.
 
 Because `id-card-lib` uses `java.time.*` APIs (`LocalDate`, `Instant`,
 `ZoneOffset`, etc.) which are not part of the Android platform until

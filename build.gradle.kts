@@ -5,6 +5,9 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    // No module applies the two Kotlin plugins. They put the catalog's Kotlin version on the
+    // build classpath, so the Android Gradle plugin compiles with it and not with its own
+    // older one.
     alias(libs.plugins.jetbrains.kotlin.android) apply false
     alias(libs.plugins.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.ksp) apply false
