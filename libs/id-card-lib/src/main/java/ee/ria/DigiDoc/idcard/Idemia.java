@@ -19,9 +19,9 @@
 
 package ee.ria.DigiDoc.idcard;
 
-import android.util.SparseArray;
+import static org.bouncycastle.util.Arrays.concatenate;
 
-import com.google.common.primitives.Bytes;
+import android.util.SparseArray;
 
 import org.bouncycastle.util.encoders.Hex;
 
@@ -1511,7 +1511,7 @@ abstract class Idemia implements Token {
             selectMainAid();
         }
         try {
-            reader.transmit(0x00, 0x24, 0x00, Objects.requireNonNull(VERIFY_PIN_MAP.get(type)), Bytes.concat(code(currentCode), code(newCode)), null);
+            reader.transmit(0x00, 0x24, 0x00, Objects.requireNonNull(VERIFY_PIN_MAP.get(type)), concatenate(code(currentCode), code(newCode)), null);
         } catch (ApduResponseException e) {
             handleApduResponseException(type, e);
         }

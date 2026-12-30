@@ -197,25 +197,12 @@ dependencies {
     // Referenced by id-card-lib + smart-card-reader-lib
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.84")
-    implementation("com.google.guava:guava:33.5.0-android")
-
-    // Referenced by card-utils-lib (LoggingUtil + its Dagger-generated factory)
-    implementation("javax.inject:javax.inject:1")
-    implementation("com.google.dagger:dagger:2.57.2")
-    implementation("com.google.dagger:hilt-core:2.57.2")
-    // Only if the integrator also wants Hilt injection for LoggingUtil:
-    // implementation("com.google.dagger:hilt-android:2.57.2")
 
     // Required for id-card-lib's java.time.* usage when minSdk < 26
     // (see next section)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
-
-> [!NOTE]
-> AutoValue and the Hilt compiler are build-time only — the generated classes
-> ship inside the AARs, so consumers do not need to add `auto-value`,
-> `auto-value-annotations`, or `hilt-android-compiler`.
 
 #### Minimum SDK and Core Library Desugaring
 

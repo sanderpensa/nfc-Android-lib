@@ -19,8 +19,8 @@
 
 package ee.ria.DigiDoc.idcard;
 
-import static com.google.common.primitives.Bytes.concat;
 import static ee.ria.DigiDoc.idcard.TLV.encodeTLV;
+import static org.bouncycastle.util.Arrays.concatenate;
 
 import android.annotation.SuppressLint;
 
@@ -259,7 +259,7 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
         byte[] prefix = new byte[] {
                 0x7f, 0x49, 0x6f, 0x06, 0x0a, 0x04, 0x00, 0x7f,
                 0x00, 0x07, 0x02, 0x02, 0x04, 0x02, 0x04, (byte)0x86, 0x61};
-        return concat(prefix, publicKey);
+        return concatenate(prefix, publicKey);
     }
 
     /**
@@ -271,7 +271,7 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
      */
     private byte[] createKey(byte[] basis, byte lastByte) throws NoSuchAlgorithmException {
         byte[] padding = new byte[] {0x00, 0x00, 0x00, lastByte};
-        byte[] padded = concat(basis, padding);
+        byte[] padded = concatenate(basis, padding);
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
         return messageDigest.digest(padded);
     }
@@ -549,14 +549,14 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
         int newLength = do8587.length + do97.length + do8e.length;
         SmApduLength.requireSingleByteLc(newLength);
 
-        byte[] result = concat(
+        byte[] result = concatenate(new byte[][] {
                 maskedHeader,
                 new byte[] {(byte) newLength},
                 do8587,
                 do97,
                 do8e,
                 new byte[] {0x00}
-        );
+        });
         incrementSSC(ssc);
         LoggingUtil.Companion.debugLog(TAG, String.format("Encrypted C-APDU: %s", toHexString(result)), null);
         return result;
@@ -573,12 +573,12 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
     @NonNull
     private byte[] getDo8e(byte[] maskedHeader, byte[] do8587, byte[] do97) {
         byte[] paddedMaskedHeader = pad(maskedHeader, BLOCK_SIZE);
-        byte[] macData = concat(ssc, paddedMaskedHeader, do8587, do97);
+        byte[] macData = concatenate(ssc, paddedMaskedHeader, do8587, do97);
         byte[] paddedMacData = macData;
         if (macData.length % BLOCK_SIZE != 0) {
             paddedMacData = pad(macData, BLOCK_SIZE);
         }
-        return concat(new byte[] {DO8E, MAC_LENGTH}, getMAC(paddedMacData, keyMAC));
+        return concatenate(new byte[] {DO8E, MAC_LENGTH}, getMAC(paddedMacData, keyMAC));
     }
 
     /**
@@ -623,11 +623,11 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
             if (ins % 2 == 0) {
                 int innerLength = dataEncrypted.length + 1;
                 SmApduLength.requireShortBerLength(innerLength, "DO87");
-                do8587 = concat(new byte[]{DO87, (byte) innerLength, 0x01},
+                do8587 = concatenate(new byte[]{DO87, (byte) innerLength, 0x01},
                         dataEncrypted);
             } else {
                 SmApduLength.requireShortBerLength(dataEncrypted.length, "DO85");
-                do8587 = concat(new byte[]{DO85, (byte) dataEncrypted.length}, dataEncrypted);
+                do8587 = concatenate(new byte[]{DO85, (byte) dataEncrypted.length}, dataEncrypted);
             }
         }
         return do8587;
@@ -708,7 +708,7 @@ class ThalesWithPace extends Thales implements TokenWithPace, ApduEncryptor {
         currentByte += MAC_LENGTH;
 
         byte[] rdata = Arrays.copyOfRange(response, 0, macStart);
-        byte[] macData = pad(concat(ssc, rdata), BLOCK_SIZE);
+        byte[] macData = pad(concatenate(ssc, rdata), BLOCK_SIZE);
         byte[] ourMac = getMAC(macData, keyMAC);
         LoggingUtil.Companion.debugLog(TAG, String.format("Card MAC: %s, our MAC: %s",
                 Hex.toHexString(cardMac), Hex.toHexString(ourMac)), null);

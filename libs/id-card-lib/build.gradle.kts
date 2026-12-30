@@ -37,9 +37,6 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.annotation)
     implementation(libs.bcprov.jdk18on)
-    implementation(libs.guava)
-    annotationProcessor(libs.auto.value)
-    compileOnly(libs.auto.value.annotations)
 
     implementation(project(":libs:smart-card-reader-lib"))
     implementation(project(":libs:card-utils-lib"))
@@ -75,8 +72,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     classDirectories.setFrom(
         fileTree("${layout.buildDirectory.get()}/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {
             exclude("**/R.class", "**/R\$*.class", "**/BuildConfig.*",
-                    "**/Manifest*.*", "**/*Test*.*", "android/**/*.*",
-                    "**/AutoValue_*.*")
+                    "**/Manifest*.*", "**/*Test*.*", "android/**/*.*")
         }
     )
     sourceDirectories.setFrom(files("src/main/java"))

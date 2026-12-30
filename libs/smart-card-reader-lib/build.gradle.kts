@@ -24,7 +24,6 @@ android {
 dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.bcprov.jdk18on)
-    implementation(libs.guava)
 
     implementation(project(":libs:card-utils-lib"))
 

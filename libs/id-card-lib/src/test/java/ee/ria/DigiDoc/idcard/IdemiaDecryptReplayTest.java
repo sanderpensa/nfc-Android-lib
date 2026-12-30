@@ -3,6 +3,7 @@ package ee.ria.DigiDoc.idcard;
 import static com.google.common.truth.Truth.assertThat;
 import static ee.ria.DigiDoc.idcard.ApduReplayReader.bytes;
 import static ee.ria.DigiDoc.idcard.ApduReplayReader.ok;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.bouncycastle.util.encoders.Hex;
 import org.junit.jupiter.api.Test;
@@ -113,13 +114,23 @@ public final class IdemiaDecryptReplayTest {
                 })
                 .tunnel();
 
-        CodeVerificationException thrown = org.junit.jupiter.api.Assertions.assertThrows(
+        CodeVerificationException thrown = assertThrows(
                 CodeVerificationException.class,
                 () -> fixture.token.decrypt(
                         TestPins.WRONG_PIN1, Hex.decode(EPHEMERAL_POINT), true));
 
         assertThat(thrown.getType()).isEqualTo(CodeType.PIN1);
         assertThat(thrown.getRetries()).isEqualTo(2);
+        fixture.assertAllConsumed();
+    }
+
+    /** Missing data is refused before PIN1 goes out, so it cannot cost a verification. */
+    @Test
+    public void decrypt_withoutData_isRefusedBeforeAnyApdu() throws Exception {
+        var fixture = ReplayFixture.ee().tunnel();
+
+        assertThrows(NullPointerException.class,
+                () -> fixture.token.decrypt(TestPins.PIN1, null, true));
         fixture.assertAllConsumed();
     }
 

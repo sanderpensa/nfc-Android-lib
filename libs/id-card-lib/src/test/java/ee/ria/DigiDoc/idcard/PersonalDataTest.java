@@ -1,6 +1,7 @@
 package ee.ria.DigiDoc.idcard;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -63,5 +64,40 @@ public final class PersonalDataTest {
 
         assertThat(pd.citizenship()).isEqualTo("EST");
         assertThat(pd.documentExpiryDate()).isEqualTo(LocalDate.of(2030, 1, 1));
+    }
+
+    /** Two reads of the same card are equal, and a difference in any one field is not. */
+    @Test
+    public void equals_comparesEveryField() {
+        LocalDate dob = LocalDate.of(1990, 1, 1);
+        LocalDate doc = LocalDate.of(2030, 1, 1);
+        PersonalData pd = PersonalData.create("A", "B", "EST", dob, "1", "2", doc, CardType.ID1);
+        PersonalData same = PersonalData.create("A", "B", "EST", dob, "1", "2", doc, CardType.ID1);
+
+        assertThat(pd).isEqualTo(same);
+        assertThat(pd.hashCode()).isEqualTo(same.hashCode());
+        assertThat(pd).isNotEqualTo(null);
+        assertThat(pd).isNotEqualTo(PersonalData.create("X", "B", "EST", dob, "1", "2", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "X", "EST", dob, "1", "2", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", null, dob, "1", "2", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", "EST", null, "1", "2", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", "EST", dob, "X", "2", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", "EST", dob, "1", "X", doc, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", "EST", dob, "1", "2", null, CardType.ID1));
+        assertThat(pd).isNotEqualTo(PersonalData.create("A", "B", "EST", dob, "1", "2", doc, CardType.THALES));
+    }
+
+    @Test
+    public void create_refusesNullInAFieldEveryCardStates() {
+        assertThrows(NullPointerException.class, () -> PersonalData.create(
+                null, "B", "EST", null, "1", "2", null, CardType.ID1));
+        assertThrows(NullPointerException.class, () -> PersonalData.create(
+                "A", null, "EST", null, "1", "2", null, CardType.ID1));
+        assertThrows(NullPointerException.class, () -> PersonalData.create(
+                "A", "B", "EST", null, null, "2", null, CardType.ID1));
+        assertThrows(NullPointerException.class, () -> PersonalData.create(
+                "A", "B", "EST", null, "1", null, null, CardType.ID1));
+        assertThrows(NullPointerException.class, () -> PersonalData.create(
+                "A", "B", "EST", null, "1", "2", null, null));
     }
 }

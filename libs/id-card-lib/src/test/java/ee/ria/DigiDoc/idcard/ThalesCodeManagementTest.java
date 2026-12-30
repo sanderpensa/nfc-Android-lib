@@ -164,7 +164,7 @@ public final class ThalesCodeManagementTest {
     public void unblockAndChangeCode_pin1_withoutPuk_isRefusedBeforeAnyApdu() {
         // Thales.unblockAndChangeCode still cannot do the null-PUK form: its P1
         // ternary `pukCode == null ? 0x02 : 0x00` offers already-authenticated
-        // unblocking, but the body builds `concat(code(pukCode), ...)` either
+        // unblocking, but the body builds `concatenate(code(pukCode), ...)` either
         // way, so there is no code to pad. Fixing that needs a captured
         // transcript of the P1=0x02 form to verify against. Until then the call
         // at least fails in terms of the missing code, rather than dying inside
@@ -174,6 +174,17 @@ public final class ThalesCodeManagementTest {
 
         assertThrows(CodeFormatException.class,
                 () -> token.unblockAndChangeCode(null, CodeType.PIN1, "1234".getBytes()));
+        assertThat(stub.captured).isEmpty();
+    }
+
+    /** Missing data is refused before PIN1 goes out, so it cannot cost a verification. */
+    @Test
+    public void decrypt_withoutData_isRefusedBeforeAnyApdu() {
+        CommandStubReader stub = new CommandStubReader();
+        ThalesWithPace token = new ThalesWithPace(stub.build());
+
+        assertThrows(NullPointerException.class,
+                () -> token.decrypt("1234".getBytes(), null, true));
         assertThat(stub.captured).isEmpty();
     }
 

@@ -2,9 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.google.dagger)
     alias(libs.plugins.jetbrains.kotlin.android)
-    alias(libs.plugins.ksp)
 }
 
 android {
@@ -41,12 +39,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.dagger)
-    implementation(libs.google.dagger.hilt.android)
-    implementation(libs.google.dagger.hilt.core)
-    implementation(libs.javax.inject)
-    ksp(libs.google.dagger.hilt.android.compile)
-
     testImplementation(libs.junit.jupiter.api)
     testImplementation(libs.junit.jupiter.params)
     testRuntimeOnly(libs.junit.jupiter.engine)
